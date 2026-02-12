@@ -9,26 +9,64 @@ const stripHtmlTags = (html: string): string => {
     return html.replace(/<[^>]*>/g, '');
 };
 
+const hasValidCover = (book: Book): boolean => {
+    return Boolean(book.cover && book.cover.trim() !== '' && !book.cover.includes('nophoto'));
+};
+
+function BookCover({ book }: { book: Book }) {
+    if (hasValidCover(book)) {
+        return (
+            <Image
+                src={book.cover}
+                alt={`${book.title} cover`}
+                width={180}
+                height={270}
+                className="reading-card__image"
+            />
+        );
+    }
+
+    return (
+        <div className="reading-card__placeholder">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgb(163, 163, 163)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+            </svg>
+            <span className="reading-card__placeholder-title">{book.title}</span>
+        </div>
+    );
+}
+
 export function ReadingSection({ books }: ReadingSectionProps) {
     return (
         <section id="reading">
-            <p className="section__text__p1">Currently Reading</p>
-            <h1 className="title">Books & Articles</h1>
-            <div className="reading-list" style={{ marginTop: '2rem' }}>
+            <p className="section__text__p1">What I&apos;m Reading</p>
+            <h1 className="title">Bookshelf</h1>
+            <div className="reading-list">
                 {books.length === 0 ? (
-                    <p className="section__text__p2">No books or articles to display.</p>
+                    <p className="section__text__p2" style={{ textAlign: 'center', marginTop: '2rem' }}>
+                        No books to display.
+                    </p>
                 ) : (
                     books.map((book) => (
-                        <div key={book.bookId} className="flex flex-row gap-4 items-stretch justify-center">
-                            <a href={book.link} target="_blank" rel="noopener noreferrer" className="flex-shrink-0 relative h-full">
-                                <Image fill src={book.cover} alt={`${book.title} cover`} className="h-full !w-auto !relative object-contain max-h-64" />
+                        <div key={book.bookId} className="details-container color-container reading-card">
+                            <a href={book.link} target="_blank" rel="noopener noreferrer" className="reading-card__cover">
+                                <BookCover book={book} />
                             </a>
-                            <div className="hidden sm:flex flex-col justify-start flex-1">
-                                <a href={book.link} target="_blank" rel="noopener noreferrer" className="reading-item__title">
-                                    {book.title}
-                                </a>
-                                <p className="reading-item__author">by {book.author}</p>
-                                <p className="reading-item__description">{stripHtmlTags(book.description)}</p>
+                            <h3 className="reading-card__title">{book.title}</h3>
+                            <p className="reading-card__author">by {book.author}</p>
+                            {book.description && (
+                                <p className="reading-card__description">
+                                    {stripHtmlTags(book.description).slice(0, 120)}
+                                    {stripHtmlTags(book.description).length > 120 ? '...' : ''}
+                                </p>
+                            )}
+                            <div className="btn-container" style={{ marginTop: 'auto' }}>
+                                <button
+                                    className="btn btn-color-2 project-btn"
+                                    onClick={() => window.open(book.link, '_blank')}
+                                >
+                                    Goodreads
+                                </button>
                             </div>
                         </div>
                     ))

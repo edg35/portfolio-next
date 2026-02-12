@@ -59,6 +59,33 @@
 
 @media screen and (max-width: 600px) {
 
+    .reading-card {
+        width: 160px;
+        padding: 1rem;
+    }
+
+    .reading-card__cover {
+        height: 210px;
+    }
+
+    .reading-card__image {
+        width: 140px;
+        height: 210px;
+    }
+
+    .reading-card__placeholder {
+        width: 140px;
+        height: 210px;
+    }
+
+    .reading-card__description {
+        display: none;
+    }
+
+    .reading-list {
+        gap: 1rem;
+    }
+
     #contact,
     footer {
         height: 40vh;

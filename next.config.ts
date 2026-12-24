@@ -10,6 +10,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
+  "frame-src https://www.credly.com", // badge in the Experience section
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

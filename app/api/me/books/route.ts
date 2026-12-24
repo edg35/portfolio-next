@@ -2,17 +2,22 @@ const GOODREADS_RSS_URL = process.env.GOODREADS_RSS_URL;
 import { NextResponse } from 'next/server';
 import Parser from 'rss-parser';
 
+const NO_STORE = { 'Cache-Control': 'no-store' };
+// Amplify's CDN keeps the bookshelf for a day.
+const CACHE_ONE_DAY = { 'Cache-Control': 'public, max-age=0, s-maxage=86400' };
+
 export async function GET() {
     try {
         if (!GOODREADS_RSS_URL) {
             console.error('GOODREADS_RSS_URL environment variable is not set');
             return new Response(
                 JSON.stringify({ error: 'Goodreads service not configured' }),
-                { status: 503 }
+                { status: 503, headers: NO_STORE }
             );
         }
 
         const parser = new Parser({
+            timeout: 8000,
             customFields: {
                 item: [
                     'book_id',
@@ -53,12 +58,12 @@ export async function GET() {
             link: item.link
         }));
 
-        return NextResponse.json(books);
+        return NextResponse.json(books, { headers: CACHE_ONE_DAY });
     } catch (error) {
         console.error('Error fetching Goodreads data:', error);
         return new Response(
             JSON.stringify({ error: 'Failed to fetch Goodreads data' }),
-            { status: 500 }
+            { status: 500, headers: NO_STORE }
         );
     }
 }

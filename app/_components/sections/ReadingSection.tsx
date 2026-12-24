@@ -2,8 +2,15 @@ import Book from "@/app/interfaces/Book";
 import Image from "next/image";
 
 interface ReadingSectionProps {
-    books: Book[];
+    /** undefined while loading, null if the bookshelf could not be loaded */
+    books: Book[] | null | undefined;
 }
+
+const emptyMessage = (books: ReadingSectionProps['books']): string => {
+    if (books === undefined) return 'Loading my bookshelf...';
+    if (books === null) return "My bookshelf isn't available right now. Please check back later.";
+    return 'No books to display.';
+};
 
 const stripHtmlTags = (html: string): string => {
     return html.replace(/<[^>]*>/g, '');
@@ -42,9 +49,9 @@ export function ReadingSection({ books }: ReadingSectionProps) {
             <p className="section__text__p1">What I&apos;m Reading</p>
             <h1 className="title">Bookshelf</h1>
             <div className="reading-list">
-                {books.length === 0 ? (
+                {!books?.length ? (
                     <p className="section__text__p2" style={{ textAlign: 'center', marginTop: '2rem' }}>
-                        No books to display.
+                        {emptyMessage(books)}
                     </p>
                 ) : (
                     books.map((book) => (

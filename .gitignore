@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# python
+__pycache__/
+
+# saved AWS settings from scripts/setup-aws.sh
+/.aws-backup/

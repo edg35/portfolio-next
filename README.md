@@ -1,6 +1,6 @@
 # Portfolio Website
 
-A modern, responsive portfolio website showcasing my projects, skills, and experience. Built with Next.js 16, React 19, and TypeScript, featuring automated versioning and changelog generation.
+A modern, responsive portfolio website showcasing my projects, skills, and experience. Built with Next.js 16, React 19, and TypeScript, with checks and deployments automated through GitHub Actions.
 
 ## 🌐 Live Site
 
@@ -13,7 +13,7 @@ A modern, responsive portfolio website showcasing my projects, skills, and exper
 - **Resume Downloads** - Track resume downloads with DynamoDB integration
 - **Clean UI/UX** - Modern interface with smooth animations and transitions
 - **SEO Optimized** - Properly structured HTML and meta tags for search engines
-- **Automated Releases** - Semantic versioning and changelog generation with semantic-release
+- **Automated Deployments** - Merging to `main` checks and deploys the site and its Lambda
 
 ## 🛠️ Tech Stack
 
@@ -26,33 +26,30 @@ A modern, responsive portfolio website showcasing my projects, skills, and exper
 
 ### Backend & Infrastructure
 
-- **AWS S3** - Static website hosting
-- **AWS DynamoDB** - Analytics data storage (page views, resume downloads)
-- **AWS Route 53** - Custom domain management
-- **GitHub Actions** - CI/CD pipeline for automatic deployments and releases
+- **AWS Amplify Hosting** - Builds and serves the Next.js site
+- **AWS Lambda (Python 3.12) and API Gateway** - Tracking API
+- **AWS DynamoDB** - Page views and resume downloads
+- **GitHub Actions** - Checks and deployments
 
 ## 📁 Project Structure
 
 ```
-portfolio/
-├── index.html           # Main HTML file
-├── style.css           # Main stylesheet
-├── mediaqueries.css    # Responsive design styles
-├── script.js           # JavaScript for interactivity & analytics
-├── assets/             # Images, icons, and documents
-└── .github/
-    └── workflows/
-        ├── deploy.yml   # S3 deployment automation
-        └── release.yml  # Semantic versioning & changelog
+app/                       # Pages, components, hooks and API routes
+lib/                       # Server code shared by API routes
+lambda/portfolio-handler/  # Tracking Lambda and its tests
+scripts/                   # Deploy scripts and one-time AWS setup
+.github/workflows/         # Check and deploy workflow
+amplify.yml                # Amplify build settings
 ```
 
 ## 🚀 Deployment
 
-This project uses automated CI/CD with GitHub Actions:
+Pull requests run lint, type checks, tests and a build. Merging to `main` runs them again, then:
 
-1. **Automatic Deployment** - On every push to `master`, the site is automatically deployed to S3
-2. **Semantic Versioning** - Releases are automatically generated based on commit messages
-3. **Changelog Generation** - `CHANGELOG.md` is automatically updated with each release
+1. Deploys the Lambda and tests it. If the test fails, the previous code is restored and the site is not deployed.
+2. Starts the Amplify build for that commit and waits for it to finish.
+
+GitHub signs in to AWS with a short-lived role, so no AWS keys are stored. The one-time setup is in `scripts/setup-aws.sh`.
 
 ## 📊 Analytics
 
@@ -61,30 +58,37 @@ The website tracks the following metrics using AWS DynamoDB:
 - **Page Views** - Total visits to the portfolio
 - **Resume Downloads** - Number of times the resume has been downloaded
 
-Data is collected via JavaScript and sent to DynamoDB through AWS API.
+The browser calls the site's own `/api/analytics` route, which calls the Lambda. Stats are cached for one minute.
 
 ## 🔧 Local Development
 
-1. Clone the repository:
-
 ```bash
-git clone https://github.com/yourusername/portfolio.git
-cd portfolio
+git clone https://github.com/edg35/portfolio-next.git
+cd portfolio-next
+npm install
+npm run dev
 ```
 
-2. Open `index.html` in your browser or use a local server:
+Then visit `http://localhost:3000`. Live stats and the bookshelf need these in `.env`:
+
+| Variable            | Purpose                            |
+| ------------------- | ---------------------------------- |
+| `LAMBDA_URL`        | Address of the tracking API        |
+| `GOODREADS_RSS_URL` | RSS link of your Goodreads shelf   |
+
+The tracking API accepts only signed requests from the live site, so stats show `-` locally.
+
+Run the checks:
 
 ```bash
-python3 -m http.server 8000
-# or
-npx serve
+npm run lint && npm run typecheck && npm test
+(cd lambda/portfolio-handler && python3 -m unittest)
+bash scripts/test-deploy.sh
 ```
-
-3. Visit `http://localhost:8000`
 
 ## 📝 Making Changes
 
-To maintain semantic versioning and automatic changelog generation, use these commit message prefixes:
+Use these commit message prefixes. Releases are not automated at the moment; the version bumps show what each type means:
 
 ### Commit Message Prefixes
 
@@ -130,4 +134,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on commit message format a
 
 ## 🤝 Contact
 
-Feel free to reach out through the contact form on the website or connect with me on [LinkedIn](https://linkedin.com/in/yourprofile).
+Feel free to reach out through the contact form on the website or connect with me on [LinkedIn](https://www.linkedin.com/in/ethan-green-98b4271a1/).

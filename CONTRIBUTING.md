@@ -1,6 +1,6 @@
 # Semantic Release Setup
 
-This project uses [semantic-release](https://github.com/semantic-release/semantic-release) for automated version management and changelog generation.
+Commit messages follow the format used by [semantic-release](https://github.com/semantic-release/semantic-release).
 
 ## Commit Message Format
 
@@ -53,30 +53,6 @@ git commit -m "feat!: redesign entire portfolio layout"
 git commit -m "chore: update README"
 ```
 
-## How It Works
+## Releases
 
-1. **Automatic**: When you push to the `main` branch, GitHub Actions will automatically:
-   - Analyze your commits
-   - Determine the next version number
-   - Generate/update CHANGELOG.md
-   - Create a GitHub release
-   - Update package.json version
-
-2. **Manual**: You can also run semantic-release locally:
-   ```bash
-   npm run semantic-release
-   ```
-
-## First Release
-
-To create your first release:
-
-1. Make sure all changes are committed following the convention
-2. Push to main branch
-3. The workflow will create your first release
-
-## Configuration
-
-- `.releaserc.json` - Semantic release configuration
-- `.github/workflows/release.yml` - GitHub Actions workflow
-- `CHANGELOG.md` - Auto-generated changelog
+Automatic releases are not set up at the moment: there is no semantic-release configuration or release workflow in this repo. Merging to `main` deploys the site, but does not create a version, changelog or GitHub release.

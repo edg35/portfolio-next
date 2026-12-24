@@ -1,0 +1,21 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        # Server code can only read these at runtime if they are written here.
+        - echo "LAMBDA_URL=\"$LAMBDA_URL\"" >> .env.production
+        - echo "GOODREADS_RSS_URL=\"$GOODREADS_RSS_URL\"" >> .env.production
+        - echo "ANALYTICS_SIGNED=\"$ANALYTICS_SIGNED\"" >> .env.production
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .next/cache/**/*
+      - .npm/**/*

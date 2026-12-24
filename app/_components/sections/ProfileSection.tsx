@@ -8,7 +8,7 @@ export function ProfileSection({ onResumeDownload }: ProfileSectionProps) {
     return (
         <section id="profile">
             <div className="section__pic-container">
-                <Image className="section__image" src="/assets/profile-pic.jpeg" alt="Ethan Green profile picture" width={400} height={400} />
+                <Image className="section__image" src="/assets/profile-pic.jpeg" alt="Ethan Green profile picture" width={400} height={400} preload />
             </div>
             <div className="section__text">
                 <p className="section__text__p1">Hello, I&apos;m</p>

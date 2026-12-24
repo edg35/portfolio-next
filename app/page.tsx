@@ -21,7 +21,7 @@ export default function Home() {
     current_month_views: '-',
     total_downloads: '-',
   });
-  const [bookData, setBookData] = useState<Book[] | null>(null);
+  const [bookData, setBookData] = useState<Book[] | null | undefined>(undefined);
 
   const { fetchAnalytics, addResumeDownload: trackResumeDownload } = useAnalytics();
   const { fetchGoodReadsData } = useGoodReads();
@@ -53,18 +53,16 @@ export default function Home() {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const handleResumeDownload = async () => {
-    await trackResumeDownload();
+  const handleResumeDownload = () => {
     window.open('/assets/resume.pdf', '_blank');
-    // Refresh analytics data
-    const data = await fetchAnalytics();
-    if (data) {
-      setAnalyticsData({
-        total_views: data.total_views.toString(),
-        current_month_views: data.current_month_views.toString(),
-        total_downloads: data.total_downloads.toString(),
-      });
-    }
+    trackResumeDownload();
+    // Stats are cached for a minute, so count this download here right away.
+    setAnalyticsData((current) => {
+      const downloads = Number(current.total_downloads);
+      return Number.isNaN(downloads)
+        ? current
+        : { ...current, total_downloads: String(downloads + 1) };
+    });
   };
 
   const loadAWSDiagram = () => {
@@ -80,7 +78,7 @@ export default function Home() {
       <AboutSection />
       <ExperienceSection />
       <ProjectsSection />
-      <ReadingSection books={bookData || []} />
+      <ReadingSection books={bookData} />
       <ContactSection />
       <Footer />
     </>
